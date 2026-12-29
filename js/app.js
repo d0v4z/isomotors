@@ -11,13 +11,12 @@
   var Q = new URLSearchParams(location.search);
 
   /* vinyl colours */
-  var CO = [['#ffd21a', 'Yellow', 'أصفر'], ['#ff2a2a', 'Red', 'أحمر'], ['#ff7a14', 'Orange', 'برتقالي'], ['#ff4fae', 'Pink', 'زهر'], ['#2a78ff', 'Blue', 'أزرق'], ['#12c95a', 'Green', 'أخضر'], ['#9b5cff', 'Purple', 'بنفسجي']];
+  var K = '#08090a', CO = [['#f01c24', 'Red', 'أحمر', '#fff'], ['#ff3fa8', 'Pink', 'زهر', K], ['#ff7a14', 'Orange', 'برتقالي', K], ['#ffd21a', 'Yellow', 'أصفر', K], ['#12d060', 'Green', 'أخضر', K], ['#2a6cff', 'Blue', 'أزرق', '#fff'], ['#8a4bff', 'Purple', 'بنفسجي', '#fff']];
   var col = CO.find(function (c) { return c[0] === get('iso-vinyl'); }) || CO[0];
-  var lum = function (h) { return [1, 3, 5].reduce(function (s, i, n) { var v = parseInt(h.substr(i, 2), 16) / 255; v = v <= .04 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); return s + v * [.2126, .7152, .0722][n]; }, 0); };
   function setCol(c, go) {
-    var old = col; col = c; put('iso-vinyl', c[0]); H.style.setProperty('--vt', lum(c[0]) > .19 ? '#0c0d0f' : '#ffffff');
+    var old = col; col = c; put('iso-vinyl', c[0]); H.style.setProperty('--vt', c[3]);
     $$('.vy').forEach(function (v) { v.style.setProperty('--o', old[0]); v.style.setProperty('--c', c[0]); if (go) { v.classList.remove('go'); v.offsetWidth; v.classList.add('go'); } });
-    H.style.setProperty('--v', c[0]); $$('#sw button').forEach(function (b) { var on = b.dataset.c === c[0]; b.setAttribute('aria-checked', on); b.tabIndex = on ? 0 : -1; }); $$('#pkn').forEach(function (e) { e.textContent = tr(c[1], c[2]); }); if (bk) card();
+    H.style.setProperty('--v', c[0]); $$('#sw button').forEach(function (b) { var on = b.dataset.c === c[0]; b.setAttribute('aria-checked', on); b.tabIndex = on ? 0 : -1; }); $$('#pkn').forEach(function (e) { e.textContent = tr(c[1], c[2]); });
   }
   function swatches() {
     var S = $('#sw'); if (!S) return; S.innerHTML = CO.map(function (c) { return '<button type="button" role="radio" data-c="' + c[0] + '" style="--c:' + c[0] + '" aria-label="' + tr(c[1], c[2]) + '"></button>'; }).join('');
@@ -27,7 +26,7 @@
 
   /* showroom */
   var PLAY = '<i class="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5l11 7-11 7z"/></svg></i>';
-  var shot = function (m, i) { return '<button type="button" class="sc" data-v="' + esc(m.id) + '" style="--i:' + i + '">' + (m.img ? '<img src="' + esc(url(m.img)) + '" alt=""' + (i > 3 ? ' loading="lazy"' : '') + '>' : /^\d{8,25}$/.test(m.tt || '') ? '<iframe tabindex="-1" aria-hidden="true" loading="lazy" src="https://www.tiktok.com/player/v1/' + m.tt + '?autoplay=0&controls=0&progress_bar=0&play_button=0&volume_control=0&fullscreen_button=0&timestamp=0&music_info=0&description=0&rel=0&native_context_menu=0"></iframe>' : '') + (m.tt ? PLAY : '') + '<span><b>' + esc(mod(m.model)) + '</b>' + esc(tx(m.title)) + '</span></button>'; };
+  var shot = function (m, i) { return '<button type="button" class="sc" data-v="' + esc(m.id) + '" style="--i:' + i + '">' + (m.loop && !RM ? '<video muted loop autoplay playsinline preload="metadata" poster="' + esc(url(m.img)) + '" src="' + esc(url(m.loop)) + '"></video>' : m.img ? '<img src="' + esc(url(m.img)) + '" alt=""' + (i > 3 ? ' loading="lazy"' : '') + '>' : /^\d{8,25}$/.test(m.tt || '') ? '<iframe tabindex="-1" aria-hidden="true" loading="lazy" src="https://www.tiktok.com/player/v1/' + m.tt + '?autoplay=0&controls=0&progress_bar=0&play_button=0&volume_control=0&fullscreen_button=0&timestamp=0&music_info=0&description=0&rel=0&native_context_menu=0"></iframe>' : '') + (m.tt || m.vid ? PLAY : '') + '<span><b>' + esc(mod(m.model)) + '</b>' + esc(tx(m.title)) + '</span></button>'; };
   var at = (Q.get('bike') || 'ALL').toUpperCase();
   function room() {
     if (!$('#pl')) return; var L = list(), M = ['ALL'].concat(D.cats.models); if (M.indexOf(at) < 0) at = 'ALL';
@@ -39,11 +38,11 @@
     var L = $('#pl') && at !== 'ALL' ? list().filter(function (x) { return x.model === at; }) : list(), i = Math.max(0, L.findIndex(function (m) { return m.id === id; })), last = document.activeElement, w = document.createElement('div'); w.className = 'vw'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true');
     document.body.appendChild(w); document.body.style.overflow = 'hidden';
     function draw() {
-      var m = L[i], tt = /^\d{8,25}$/.test(m.tt || ''); w.innerHTML = '<div><b class="wm" dir="ltr">' + esc(mod(m.model)) + '</b><button type="button" class="x" aria-label="' + tr('Close', 'سكّر') + '">×</button></div><div class="st">' + (tt ? '<iframe src="https://www.tiktok.com/player/v1/' + m.tt + '?autoplay=1&rel=0&music_info=0&description=0" allow="autoplay; fullscreen; encrypted-media" allowfullscreen title="' + esc(tx(m.title) || m.model) + '"></iframe>' : '<img src="' + esc(url(m.img)) + '" alt="' + esc(tx(m.title)) + '">') + '</div><div class="bt"><p>' + esc(tx(m.title)) + '</p><button type="button" class="ar" data-g="-1" aria-label="' + tr('Previous', 'يلي قبلو') + '">‹</button><a class="btn" href="' + R + 'book/?bike=' + encodeURIComponent(m.model) + '&service=vinyl">' + tr('I want this on my bike', 'بدّي متلو لموتوسيكلي') + '</a><button type="button" class="ar" data-g="1" aria-label="' + tr('Next', 'يلي بعدو') + '">›</button></div>';
+      var m = L[i], tt = /^\d{8,25}$/.test(m.tt || ''); w.innerHTML = '<div><b class="wm" dir="ltr">' + esc(mod(m.model)) + '</b><button type="button" class="x" aria-label="' + tr('Close', 'سكّر') + '">×</button></div><div class="st">' + (tt ? '<iframe src="https://www.tiktok.com/player/v1/' + m.tt + '?autoplay=1&rel=0&music_info=0&description=0" allow="autoplay; fullscreen; encrypted-media" allowfullscreen title="' + esc(tx(m.title) || m.model) + '"></iframe>' : m.vid ? '<video controls autoplay loop playsinline poster="' + esc(url(m.img)) + '" src="' + esc(url(m.vid)) + '"></video>' : '<img src="' + esc(url(m.img)) + '" alt="' + esc(tx(m.title)) + '">') + '</div><div class="bt"><p>' + esc(tx(m.title)) + '</p><button type="button" class="ar" data-g="-1" aria-label="' + tr('Previous', 'يلي قبلو') + '">‹</button><a class="btn" href="' + R + 'book/?bike=' + encodeURIComponent(m.model) + '&service=vinyl">' + tr('I want this on my bike', 'بدّي متلو لموتوسيكلي') + '</a><button type="button" class="ar" data-g="1" aria-label="' + tr('Next', 'يلي بعدو') + '">›</button></div>';
       if (L.length < 2) $$('.ar', w).forEach(function (b) { b.style.visibility = 'hidden'; }); track('showroom_view', { id: m.id });
     }
     var move = function (d) { i = (i + d + L.length) % L.length; draw(); $('[data-g="' + d + '"]', w).focus(); }, shut = function () { w.remove(); document.body.style.overflow = ''; removeEventListener('keydown', key); if (last) last.focus(); };
-    function key(e) { if (e.key === 'Escape') shut(); else if (/^Arrow(Left|Right)$/.test(e.key)) move((e.key === 'ArrowRight') !== ar() ? 1 : -1); else if (e.key === 'Tab') { var f = $$('button,a,iframe', w), a = document.activeElement; if (e.shiftKey && a === f[0]) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && a === f[f.length - 1]) { e.preventDefault(); f[0].focus(); } } }
+    function key(e) { if (e.key === 'Escape') shut(); else if (/^Arrow(Left|Right)$/.test(e.key)) move((e.key === 'ArrowRight') !== ar() ? 1 : -1); else if (e.key === 'Tab') { var f = $$('button,a,iframe,video', w), a = document.activeElement; if (e.shiftKey && a === f[0]) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && a === f[f.length - 1]) { e.preventDefault(); f[0].focus(); } } }
     w.onclick = function (e) { var g = e.target.closest('[data-g]'); if (g) move(+g.dataset.g); else if (e.target.closest('.x')) shut(); }; addEventListener('keydown', key); draw(); $('.x', w).focus();
   }
   document.addEventListener('click', function (e) {
@@ -54,7 +53,7 @@
   /* home and services */
   var SV = function () { return D.cats.services.filter(function (s) { return !s.hidden; }); }, pr = function (s) { return s.price ? /^\d/.test(s.price) ? tr('From $', 'من $') + s.price : s.price : ''; };
   function home() {
-    if ($('#og')) { var L = list(), P = ['tmax-grey', 'nmax-orange', 'nmax-yellow'].map(function (i) { return L.find(function (m) { return m.id === i; }); }).filter(Boolean); L.forEach(function (m) { if (P.length < 3 && P.indexOf(m) < 0) P.push(m); }); $('#og').innerHTML = P.slice(0, 3).map(shot).join(''); $('#mods').innerHTML = D.cats.models.map(function (m) { return '<a class="' + (L.some(function (x) { return x.model === m; }) ? 'y' : '') + '" href="showroom/?bike=' + encodeURIComponent(m) + '">' + esc(mod(m)) + '</a>'; }).join(''); }
+    if ($('#og')) { var L = list(), P = ['nmax-pink', 'tmax-grey', 'nmax-orange'].map(function (i) { return L.find(function (m) { return m.id === i; }); }).filter(Boolean); L.forEach(function (m) { if (P.length < 3 && P.indexOf(m) < 0) P.push(m); }); $('#og').innerHTML = P.slice(0, 3).map(shot).join(''); $('#mods').innerHTML = D.cats.models.map(function (m) { return '<a class="' + (L.some(function (x) { return x.model === m; }) ? 'y' : '') + '" href="showroom/?bike=' + encodeURIComponent(m) + '">' + esc(mod(m)) + '</a>'; }).join(''); }
     if ($('#svl')) $('#svl').innerHTML = SV().map(function (s) { return '<li><a href="book/?service=' + esc(s.id) + '"><h3>' + esc(tx(s.name)) + '</h3><p>' + esc(tx(s.desc)) + '</p><span class="ar">' + (pr(s) ? esc(pr(s)) : tr('Book', 'احجز')) + '</span></a></li>'; }).join('');
     if ($('#svf')) $('#svf').innerHTML = SV().map(function (s) { return '<article class="sr"><div><h2>' + esc(tx(s.name)) + '</h2><p>' + esc(tx(s.desc)) + ' <span class="pr">' + (pr(s) ? esc(pr(s)) : tr('Price on WhatsApp.', 'السعر عالواتساب.')) + '</span></p></div><a class="btn big" href="../book/?service=' + esc(s.id) + '">' + tr('Book this', 'احجزها') + '<span class="vh"> ' + esc(tx(s.name)) + '</span></a></article>'; }).join('');
   }
@@ -70,8 +69,8 @@
   }
   function sum() { var d = days().find(function (x) { return x[0] === st.d; }), t = TM.find(function (x) { return x[0] === st.t; }), o = bk.other.value.trim(); return { bike: st.m === 'MORE' ? o : st.m, serv: SV().filter(function (s) { return st.s.indexOf(s.id) > -1; }).map(function (s) { return tx(s.name); }).join(tr(', ', '، ')), day: d ? d[1] + ' ' + d[2] : '', time: t ? tr(t[1], t[2]) : '' }; }
   function card() {
-    var x = sum(), vy = st.s.indexOf('vinyl') > -1; $('#ob').hidden = st.m !== 'MORE'; $('#bc').hidden = !vy;
-    $('#jd').innerHTML = [[tr('Bike', 'الموديل'), esc(x.bike)], [tr('Service', 'الخدمة'), esc(x.serv)]].concat(vy ? [[tr('Vinyl', 'الفينيل'), '<i></i>' + esc(tr(col[1], col[2]))]] : [], [[tr('Day', 'النهار'), esc(x.day)], [tr('Time', 'الوقت'), esc(x.time)]]).map(function (r) { return '<div><dt>' + r[0] + '</dt><dd>' + (r[1] || '<span style="opacity:.5">' + tr('Not picked yet', 'بعد ما نقّيت') + '</span>') + '</dd></div>'; }).join('');
+    var x = sum(); $('#ob').hidden = st.m !== 'MORE';
+    $('#jd').innerHTML = [[tr('Bike', 'الموديل'), esc(x.bike)], [tr('Service', 'الخدمة'), esc(x.serv)]].concat([[tr('Day', 'النهار'), esc(x.day)], [tr('Time', 'الوقت'), esc(x.time)]]).map(function (r) { return '<div><dt>' + r[0] + '</dt><dd>' + (r[1] || '<span style="opacity:.5">' + tr('Not picked yet', 'بعد ما نقّيت') + '</span>') + '</dd></div>'; }).join('');
   }
   if (bk) {
     var qb = (Q.get('bike') || '').toUpperCase(), qs = Q.get('service'); if (D.cats.models.indexOf(qb) > -1) st.m = qb; if (D.cats.services.some(function (s) { return s.id === qs; })) st.s = [qs];
@@ -81,7 +80,7 @@
       e.preventDefault(); var x = sum(), n = bk.n.value.trim(), p = bk.p.value.trim(), no = function (m, s) { var f = $(s, bk); if (f) { f.focus(); if (f.type !== 'text' && f.type !== 'tel') f.closest('fieldset').scrollIntoView({ block: 'center', behavior: RM ? 'auto' : 'smooth' }); } $('#er').textContent = m; };
       if (!st.m) return no(tr('Pick your bike first.', 'نقّي موتوسيكلك أول شي.'), '[name=m]'); if (!x.bike) return no(tr('Write which bike you have.', 'اكتب أي موتوسيكل عندك.'), '[name=other]'); if (!st.s.length) return no(tr('Pick what you need done.', 'نقّي شو بدّك تعمل.'), '[name=s]'); if (!st.d) return no(tr('Pick a day.', 'نقّي نهار.'), '[name=d]'); if (!st.t) return no(tr('Pick a time.', 'نقّي وقت.'), '[name=t]'); if (n.length < 2) return no(tr('Write your name.', 'اكتب اسمك.'), '[name=n]'); if (p.replace(/\D/g, '').length < 7) return no(tr('Write a phone number we can call.', 'اكتب رقم فينا ندقّلك عليه.'), '[name=p]');
       put('iso-n', n); put('iso-p', p); var o = bk.o.value.trim();
-      var m = [tr('Hi Iso Motors! I want to book:', 'مرحبا Iso Motors! بدّي احجز:'), '', tr('Bike: ', 'الموديل: ') + x.bike, tr('Service: ', 'الخدمة: ') + x.serv].concat(st.s.indexOf('vinyl') > -1 ? [tr('Vinyl colour: ', 'لون الفينيل: ') + tr(col[1], col[2])] : [], [tr('Day: ', 'النهار: ') + x.day, tr('Time: ', 'الوقت: ') + x.time, tr('Name: ', 'الاسم: ') + n, tr('Phone: ', 'الرقم: ') + p], o ? [tr('Note: ', 'ملاحظة: ') + o] : []).join('\n');
+      var m = [tr('Hi Iso Motors! I want to book:', 'مرحبا Iso Motors! بدّي احجز:'), '', tr('Bike: ', 'الموديل: ') + x.bike, tr('Service: ', 'الخدمة: ') + x.serv].concat([tr('Day: ', 'النهار: ') + x.day, tr('Time: ', 'الوقت: ') + x.time, tr('Name: ', 'الاسم: ') + n, tr('Phone: ', 'الرقم: ') + p], o ? [tr('Note: ', 'ملاحظة: ') + o] : []).join('\n');
       track('send_booking', { bike: x.bike, services: st.s.join(',') }); var U = wa(m), b = $('.jc .btn span'); b.textContent = tr('Opening WhatsApp...', 'عم يفتح الواتساب...'); window.open(U, '_blank') || (location.href = U); setTimeout(words, 3000);
     };
   }

@@ -3,9 +3,10 @@ A showroom entry with tt (a TikTok video number) plays the video, without it the
 import json,os
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..'))
 B=lambda en,ar:dict(en=en,ar=ar)
-M=[dict(id='nmax-yellow',model='NMAX',title=B('Black NMAX, yellow and white stripes','NMAX سودا مع خطوط صفرا وبيضا'),tt='',img='img/v/nmax-yellow.webp'),
+M=[dict(id='nmax-pink',model='NMAX',title=B('Black NMAX, pink vinyl and wheel stripes','NMAX سودا، فينيل زهر وخطوط عالجنط'),tt='',vid='img/v/nmax-pink.mp4',loop='img/v/nmax-pink-loop.mp4',img='img/v/nmax-pink.webp'),
+dict(id='nmax-yellow',model='NMAX',title=B('Black NMAX, yellow and white stripes','NMAX سودا مع خطوط صفرا وبيضا'),tt='',img='img/v/nmax-yellow.webp'),
 dict(id='tmax-grey',model='TMAX',title=B('TMAX in grey','TMAX رمادي'),tt='',img='img/v/tmax.webp'),
-dict(id='pink',model='MORE',title=B('White scooter, pink graphics','سكوتر أبيض مع رسومات زهر'),tt='',img='img/v/pink.webp'),
+dict(id='pink',model='GR150',title=B('White GR, pink graphics','GR أبيض مع رسومات زهر'),tt='',img='img/v/pink.webp'),
 dict(id='nmax-orange',model='NMAX',title=B('Black NMAX, orange vinyl','NMAX سودا مع فينيل برتقالي'),tt='',img='img/v/nmax-orange.webp')]
 for m in M: m['hidden']=False
 C=dict(models=['GR150','NMAX','XMAX','HAOJUE','SWEET','TMAX','AEROX','LEXI','MORE'],services=[

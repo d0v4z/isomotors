@@ -2,6 +2,19 @@
 window.ISO={
 "menu": [
 {
+"id": "nmax-pink",
+"model": "NMAX",
+"title": {
+"en": "Black NMAX, pink vinyl and wheel stripes",
+"ar": "NMAX سودا، فينيل زهر وخطوط عالجنط"
+},
+"tt": "",
+"vid": "img/v/nmax-pink.mp4",
+"loop": "img/v/nmax-pink-loop.mp4",
+"img": "img/v/nmax-pink.webp",
+"hidden": false
+},
+{
 "id": "nmax-yellow",
 "model": "NMAX",
 "title": {
@@ -25,10 +38,10 @@ window.ISO={
 },
 {
 "id": "pink",
-"model": "MORE",
+"model": "GR150",
 "title": {
-"en": "White scooter, pink graphics",
-"ar": "سكوتر أبيض مع رسومات زهر"
+"en": "White GR, pink graphics",
+"ar": "GR أبيض مع رسومات زهر"
 },
 "tt": "",
 "img": "img/v/pink.webp",
