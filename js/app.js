@@ -27,7 +27,7 @@
 
   /* showroom */
   var PLAY = '<i class="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5l11 7-11 7z"/></svg></i>';
-  var shot = function (m, i) { return '<button type="button" class="sc" data-v="' + esc(m.id) + '" style="--i:' + i + '">' + (m.img ? '<img src="' + esc(url(m.img)) + '" alt=""' + (i > 3 ? ' loading="lazy"' : '') + '>' : '') + (m.tt ? PLAY : '') + '<span><b>' + esc(mod(m.model)) + '</b>' + esc(tx(m.title)) + '</span></button>'; };
+  var shot = function (m, i) { return '<button type="button" class="sc" data-v="' + esc(m.id) + '" style="--i:' + i + '">' + (m.img ? '<img src="' + esc(url(m.img)) + '" alt=""' + (i > 3 ? ' loading="lazy"' : '') + '>' : /^\d{8,25}$/.test(m.tt || '') ? '<iframe tabindex="-1" aria-hidden="true" loading="lazy" src="https://www.tiktok.com/player/v1/' + m.tt + '?autoplay=0&controls=0&progress_bar=0&play_button=0&volume_control=0&fullscreen_button=0&timestamp=0&music_info=0&description=0&rel=0&native_context_menu=0"></iframe>' : '') + (m.tt ? PLAY : '') + '<span><b>' + esc(mod(m.model)) + '</b>' + esc(tx(m.title)) + '</span></button>'; };
   var at = (Q.get('bike') || 'ALL').toUpperCase();
   function room() {
     if (!$('#pl')) return; var L = list(), M = ['ALL'].concat(D.cats.models); if (M.indexOf(at) < 0) at = 'ALL';
